@@ -1,0 +1,19 @@
+{
+  "name": "tincan-mcp",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "cf dev",
+    "deploy": "cf deploy",
+    "typecheck": "tsc -p .",
+    "smoke": "node test/smoke.mjs"
+  },
+  "description": "Tincan: session relay for LLM agents (remote MCP server on Cloudflare)",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@scure/bip39": "^2.4.0",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.1"
+  },
+  "type": "module",
+  "private": true
+}
