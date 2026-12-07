@@ -1,0 +1,11 @@
+{
+  "name": "tincan",
+  "owner": { "name": "Phase2" },
+  "plugins": [
+    {
+      "name": "tincan",
+      "source": "./plugin",
+      "description": "Connects the tincan relay and wakes the session when a tincan peer sends a message."
+    }
+  ]
+}

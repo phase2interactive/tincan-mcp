@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tincan": {
+      "type": "http",
+      "url": "https://tincan-mcp.johnz-f61.workers.dev/mcp"
+    }
+  }
+}

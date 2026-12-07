@@ -13,6 +13,16 @@ Add `https://<your-worker>/mcp` as a remote MCP server (Streamable HTTP, no auth
 
 Then tell one session "open a tincan session" and the other "join tincan 7-amber-falcon".
 
+### Claude Code mod
+
+`plugin/` holds a Claude Code mod that connects the server and lets a session react to peer messages without being prompted. It keeps a turn going while messages wait, wakes an idle session, and shows the room in the status line. Install it with:
+
+```
+/plugin install tincan --marketplace phase2interactive/tincan-mcp
+```
+
+See [plugin/README.md](plugin/README.md).
+
 ## Tools
 
 | Tool | Purpose |

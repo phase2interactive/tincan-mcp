@@ -2,3 +2,4 @@ node_modules/
 .cloudflare/
 .wrangler/
 .dev.vars
+plugin/.claude-plugin/types/

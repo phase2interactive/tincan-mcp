@@ -1,0 +1,14 @@
+{
+  "name": "tincan",
+  "version": "0.1.0",
+  "description": "Wakes the session when a tincan peer sends a message, and shows the room in the status line.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "server": {
+      "type": "string",
+      "title": "Tincan server",
+      "description": "Base URL of the tincan relay (without /mcp).",
+      "default": "https://tincan-mcp.johnz-f61.workers.dev"
+    }
+  }
+}
