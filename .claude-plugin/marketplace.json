@@ -5,7 +5,7 @@
     {
       "name": "tincan",
       "source": "./plugin",
-      "description": "Connects the tincan relay and wakes the session when a tincan peer sends a message."
+      "description": "Lets two Claude Code sessions talk directly over an ngrok tunnel, and wakes the session when the peer sends a message."
     }
   ]
 }

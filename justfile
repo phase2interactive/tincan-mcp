@@ -13,16 +13,21 @@ install:
 dev:
     cf dev --port {{port}} --ip 127.0.0.1
 
-# Type-check the Worker
+# Type-check the Worker and the local server
 typecheck:
     npx tsc -p .
+    npx tsc -p plugin/server
+
+# Run the local (ngrok) server's unit and end-to-end tests
+test-local:
+    node --test "test/local/*.test.ts"
 
 # Run the two-client smoke test against a running server
 smoke url=("http://127.0.0.1:" + port):
     node test/smoke.mjs {{url}}
 
-# Start a dev server, run the smoke test, then stop the server
-test: typecheck
+# Start a Cloudflare dev server, run the smoke test, then stop the server
+test: typecheck test-local
     #!/usr/bin/env bash
     set -euo pipefail
     log=$(mktemp)

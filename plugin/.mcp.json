@@ -1,8 +1,11 @@
 {
   "mcpServers": {
     "tincan": {
-      "type": "http",
-      "url": "https://tincan-mcp.johnz-f61.workers.dev/mcp"
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/main.ts"
+      ]
     }
   }
 }

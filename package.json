@@ -4,13 +4,15 @@
   "scripts": {
     "dev": "cf dev",
     "deploy": "cf deploy",
-    "typecheck": "tsc -p .",
-    "smoke": "node test/smoke.mjs"
+    "typecheck": "tsc -p . && tsc -p plugin/server",
+    "smoke": "node test/smoke.mjs",
+    "test": "node --test \"test/local/*.test.ts\""
   },
-  "description": "Tincan: session relay for LLM agents (remote MCP server on Cloudflare)",
+  "description": "Tincan: session relay for LLM agents (local server over ngrok, or remote MCP server on Cloudflare)",
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
     "@scure/bip39": "^2.4.0",
+    "@types/node": "^24.19.5",
     "typescript": "^7.0.2",
     "wrangler": "^4.171.1"
   },

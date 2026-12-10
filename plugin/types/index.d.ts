@@ -3,6 +3,8 @@ export type Seat = {
   token: string
   /** The room number, the token's prefix. */
   nameplate: string
+  /** Loopback /unread of the local tincan process. */
+  peekUrl: string
 }
 
 export type Room = {

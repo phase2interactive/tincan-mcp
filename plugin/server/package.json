@@ -1,0 +1,6 @@
+{
+  "name": "tincan-local-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" }
+}

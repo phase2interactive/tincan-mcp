@@ -21,6 +21,9 @@ const isBusy = atom({ plugin: 'tincan', key: 'isBusy' } as const, false)
 
 // Matches the text form (session_id: 7.abc) and the JSON form ("session_id":"7.abc").
 const TOKEN = /session_id"?\s*:\s*"?(\d{1,6}\.[A-Za-z0-9_-]{20,})/
+// Unread counts come from the local tincan process; only loopback is
+// accepted, so a tool result can't aim the poll elsewhere.
+const PEEK_URL = /peek_url"?\s*:\s*"?(http:\/\/127\.0\.0\.1:\d{1,5}\/unread)\b/
 
 function toolName(tool: unknown): string | undefined {
   return /(?:^|__)(tincan_[a-z]+)$/.exec(String(tool))?.[1]
@@ -36,9 +39,9 @@ function displayName(raw: unknown): string | undefined {
   return clean ? (clean.length > 32 ? `${clean.slice(0, 31)}…` : clean) : undefined
 }
 
-async function peek($: EngineInterface, server: string, s: Seat): Promise<Room | 'gone' | undefined> {
+async function peek($: EngineInterface, s: Seat): Promise<Room | 'gone' | undefined> {
   try {
-    const res = await $.http.fetch(`${server}/rooms/${s.nameplate}/unread`, {
+    const res = await $.http.fetch(s.peekUrl, {
       headers: { Authorization: `Bearer ${s.token}` },
     })
     if (res.status === 401 || res.status === 404) return 'gone'
@@ -70,10 +73,10 @@ async function forget($: EngineInterface) {
 }
 
 /** Peeks, updates the status line and state, and toasts new arrivals. */
-async function refresh($: EngineInterface, server: string): Promise<{ s: Seat; r: Room } | undefined> {
+async function refresh($: EngineInterface): Promise<{ s: Seat; r: Room } | undefined> {
   const s = await read($, seat)
   if (!s) return undefined
-  const r = await peek($, server, s)
+  const r = await peek($, s)
   if (r === 'gone') {
     await forget($)
     return undefined
@@ -94,9 +97,7 @@ async function refresh($: EngineInterface, server: string): Promise<{ s: Seat; r
   return { s, r }
 }
 
-export const register: Register = (on, options) => {
-  const server = String(options.server ?? '').replace(/\/+$/, '')
-
+export const register: Register = on => {
   on('tool.call', async ($, e, next) => {
     const name = toolName(e.tool)
     const result = await next(e)
@@ -104,18 +105,19 @@ export const register: Register = (on, options) => {
 
     if ((name === 'tincan_open' || name === 'tincan_join') && !result.isError) {
       const token = TOKEN.exec(result.text ?? '')?.[1]
-      if (token) {
-        await update($, seat, () => ({ token, nameplate: token.split('.')[0] }))
+      const peekUrl = PEEK_URL.exec(result.text ?? '')?.[1]
+      if (token && peekUrl) {
+        await update($, seat, () => ({ token, nameplate: token.split('.')[0], peekUrl }))
         await update($, room, () => null)
         await update($, wakes, () => 0)
-        await refresh($, server)
+        await refresh($)
       }
     } else if (name === 'tincan_close' && !result.isError) {
       await forget($)
     } else if (result.isError && /\[no_session\]/.test(result.text ?? '')) {
       await forget($)
     } else if (name === 'tincan_receive') {
-      await refresh($, server)
+      await refresh($)
     }
     return result
   }).catch(($, e, next) => next(e))
@@ -123,7 +125,7 @@ export const register: Register = (on, options) => {
   // Keep the turn going while peer messages wait, once per stop.
   on('classic.Stop', async ($, e, next) => {
     if (e.stop_hook_active) return next(e)
-    const now = await refresh($, server)
+    const now = await refresh($)
     if (!now || now.r.unread === 0) return next(e)
     if ((await read($, wakes)) >= WAKE_CAP) return next(e)
     await update($, wakes, n => (n ?? 0) + 1)
@@ -159,7 +161,7 @@ export const register: Register = (on, options) => {
     showStatus($, await read($, seat), await read($, room))
 
     $.clock.every(POLL_MS, async () => {
-      const now = await refresh($, server)
+      const now = await refresh($)
       if (!now || now.r.unread === 0) return
       if ((await read($, isBusy)) || (await read($, isWaking))) return
       const used = await read($, wakes)
