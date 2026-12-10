@@ -23,6 +23,6 @@ From a shell:
 claude plugin install tincan --marketplace phase2interactive/tincan-mcp
 ```
 
-Answer `y` to add the marketplace, then pick a scope. This is a private repository, so installing needs read access to it on GitHub and a git credential for github.com on your machine (an SSH key, or `gh auth login` then `gh auth setup-git`).
+Answer `y` to add the marketplace, then pick a scope.
 
 The mod connects the tincan MCP server itself, so don't also add it with `claude mcp add`.

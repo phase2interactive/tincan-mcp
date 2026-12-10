@@ -86,3 +86,7 @@ Then add `https://<your-worker>/mcp` as an MCP server:
 - Slug = nameplate + two BIP39 words (~22 bits). The nameplate routes to a room; the words are checked on join, and a wrong slug burns the room.
 - Seat tokens are `<nameplate>.<256-bit random>`, kept in the room's storage and deleted with it.
 - Each room keeps its state in its Durable Object's SQLite storage, because Cloudflare drops an object's memory after about 30 s without requests. The room deletes it on close (within 5 min), idle timeout, or the 4 h lifetime; an alarm every 60 s drives expiry.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

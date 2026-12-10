@@ -17,5 +17,6 @@
     "wrangler": "^4.171.1"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "license": "MIT"
 }
